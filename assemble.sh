@@ -75,20 +75,20 @@ copy-file() {
     local team=$2
     local filename=$3
     local team_name=${team##teams/}
+    local target=$OUT/${tag}/${team_name}/${filename}
 
     grep -P '^\s*set_global_assignment\s+-name\s+\w+_FILE\s+'"$filename"'\s*$' "$team"/*.qsf \
         | awk -v tag="$tag" -v team="$team_name" '{ $NF = tag "/" team "/" $NF; print }' \
         >> "$OUT_QSF"
 
-    mkdir -p "$(dirname "$OUT/$tag/$team_name/$filename")"
-    cp "$team/$filename" "$OUT/$tag/$team_name/$filename"
+    mkdir -p "${target%/*}"
+    cp "$team/$filename" "$target"
 
     local -a deps
     local dep
     IFS=, read -r -a deps <<< "${DEPENDENCIES[$team/${filename}]}"
     for dep in "${deps[@]}"; do
-        sed -i "s#\b\($dep\)\b#${DEPENDENCY_TAGS[$team/${dep}]}/$team_name/\1#g" \
-            "$OUT/$tag/$team_name/$filename" 
+        sed -i "s#\b\($dep\)\b#${DEPENDENCY_TAGS[$team/${dep}]}/$team_name/\1#g" "$target"
     done
 }
 
