@@ -1,17 +1,29 @@
 #!/usr/bin/env bash
 
+# output directory
+OUT=out
+
+# project name
 OUT_NAME=Command_Display
-OUT_QSF=out/$OUT_NAME.qsf
-OUT_QPF=out/$OUT_NAME.qpf
+
+# toplevel entity name
 TOP_LEVEL=$OUT_NAME
-TARGET_QUARTUS_VERSION=25.1
+
+# all other tags will be silently ignored
 SUPPORTED_TAGS=(rtl package tester bench other)
 
-mkdir -p out
+# target quartus version. shouldn't really matter...
+TARGET_QUARTUS_VERSION=25.1
+
+
+OUT_QSF=$OUT/${OUT_NAME}.qsf
+OUT_QPF=$OUT/${OUT_NAME}.qpf
+
+mkdir -p $OUT
 cat > "$OUT_QPF" <<EOF
 QUARTUS_VERSION = "$TARGET_QUARTUS_VERSION"
 DATE = "$(date +'%H:%M:%S  %B %-d, %Y')"
-PROJECT_REVISION = "Command_Display"
+PROJECT_REVISION = "$TOP_LEVEL"
 EOF
 cat > "$OUT_QSF" <<EOF
 set_global_assignment -name FAMILY "Cyclone 10 LP"
@@ -68,15 +80,15 @@ copy-file() {
         | awk -v tag="$tag" -v team="$team_name" '{ $NF = tag "/" team "/" $NF; print }' \
         >> "$OUT_QSF"
 
-    mkdir -p "$(dirname "out/$tag/$team_name/$filename")"
-    cp "$team/$filename" "out/$tag/$team_name/$filename"
+    mkdir -p "$(dirname "$OUT/$tag/$team_name/$filename")"
+    cp "$team/$filename" "$OUT/$tag/$team_name/$filename"
 
     local -a deps
     local dep
     IFS=, read -r -a deps <<< "${DEPENDENCIES[$team/${filename}]}"
     for dep in "${deps[@]}"; do
         sed -i "s#\b\($dep\)\b#${DEPENDENCY_TAGS[$team/${dep}]}/$team_name/\1#g" \
-            "out/$tag/$team_name/$filename" 
+            "$OUT/$tag/$team_name/$filename" 
     done
 }
 
@@ -106,7 +118,7 @@ for team in teams/*; do
         popd >/dev/null || exit 1
 
         for tag in "${SUPPORTED_TAGS[@]}"; do
-            mkdir -p "out/$tag"
+            mkdir -p "$OUT/$tag"
             declare -n tag_array="$tag"
             for filename in "${tag_array[@]}"; do
                 copy-file "$tag" "$team" "$filename"
