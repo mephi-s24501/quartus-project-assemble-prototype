@@ -1,3 +1,5 @@
+dependency Font_Memory.vhd Font.mif other
+
 rtl=(
     *.vhd
     Font_Memory.qip

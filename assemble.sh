@@ -50,6 +50,13 @@ set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
 EOF
 
+declare -A DEPENDENCIES
+declare -A DEPENDENCY_TAGS
+
+fatal() {
+    echo "FATAL: $*"
+    exit 1
+} >&2
 
 copy-file() {
     local tag=$1
@@ -63,6 +70,26 @@ copy-file() {
 
     mkdir -p "$(dirname "out/$tag/$team_name/$filename")"
     cp "$team/$filename" "out/$tag/$team_name/$filename"
+
+    local -a deps
+    local dep
+    IFS=, read -r -a deps <<< "${DEPENDENCIES[$team/${filename}]}"
+    for dep in "${deps[@]}"; do
+        sed -i "s#\b\($dep\)\b#${DEPENDENCY_TAGS[$team/${dep}]}/$team_name/\1#g" \
+            "out/$tag/$team_name/$filename" 
+    done
+}
+
+# exported into targets
+dependency() {
+    (( $# != 3 )) && fatal "$team called 'dependency' with $# args (want 3)"
+    local dependant=$1
+    local dependency=$2
+    local dependency_tag=$3
+    declare -g team
+
+    DEPENDENCIES[$team/${dependant}]="${dependency},${DEPENDENCIES[$team/${dependant}]}"
+    DEPENDENCY_TAGS[$team/${dependency}]=$dependency_tag
 }
 
 for team in teams/*; do
