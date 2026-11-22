@@ -1,0 +1,8 @@
+rtl=(
+    *.vhd
+    Font_Memory.qip
+)
+
+other=(
+    Font.mif
+)

@@ -1,0 +1,14 @@
+rtl=(
+    vengrus_7segment/dut_*.vhdl
+    rs232_*.vhd
+    rs232_pll.qip
+    top.vhd
+)
+
+tester=(
+    tester.vhd
+)
+
+bench=(
+    top_tb.vhd
+)
