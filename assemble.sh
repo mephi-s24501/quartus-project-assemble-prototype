@@ -10,7 +10,8 @@ OUT_NAME=Command_Display
 TOP_LEVEL=$OUT_NAME
 
 # all other tags will be silently ignored
-SUPPORTED_TAGS=(rtl package tester bench other)
+# order matters: files are added to the QSF in that order
+SUPPORTED_TAGS=(other package rtl tester bench)
 
 # target quartus version. shouldn't really matter...
 TARGET_QUARTUS_VERSION=25.1
