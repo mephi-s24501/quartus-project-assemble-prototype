@@ -17,6 +17,7 @@ TARGET_QUARTUS_VERSION=25.1
 
 
 OUT_QSF=$OUT/${OUT_NAME}.qsf
+OUT_FILES=$OUT/${OUT_NAME}_files.inc
 OUT_QPF=$OUT/${OUT_NAME}.qpf
 
 mkdir -p $OUT
@@ -25,7 +26,9 @@ QUARTUS_VERSION = "$TARGET_QUARTUS_VERSION"
 DATE = "$(date +'%H:%M:%S  %B %-d, %Y')"
 PROJECT_REVISION = "$TOP_LEVEL"
 EOF
-cat > "$OUT_QSF" <<EOF
+
+# Generate OUT_QSF if it doesn't exist
+[[ -f "$OUT_QSF" ]] || cat > "$OUT_QSF" <<EOF
 set_global_assignment -name FAMILY "Cyclone 10 LP"
 set_global_assignment -name DEVICE 10CL080YU484C8G
 set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
@@ -59,8 +62,11 @@ set_global_assignment -name OUTPUT_IO_TIMING_FAR_END_VMEAS "HALF SIGNAL SWING" -
 set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
 set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
 set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
+set_global_assignment -name SOURCE_TCL_SCRIPT_FILE ${OUT_FILES##"$OUT/"}
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
 EOF
+
+true > "$OUT_FILES"
 
 declare -A DEPENDENCIES
 declare -A DEPENDENCY_TAGS
@@ -79,7 +85,7 @@ copy-file() {
 
     grep -P '^\s*set_global_assignment\s+-name\s+\w+_FILE\s+'"$filename"'\s*$' "$team"/*.qsf \
         | awk -v tag="$tag" -v team="$team_name" '{ $NF = tag "/" team "/" $NF; print }' \
-        >> "$OUT_QSF"
+        >> "$OUT_FILES"
 
     mkdir -p "${target%/*}"
     cp "$team/$filename" "$target"
