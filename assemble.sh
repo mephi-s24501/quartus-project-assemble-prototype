@@ -21,7 +21,9 @@ OUT_FILES=$OUT/${OUT_NAME}_files.inc
 OUT_QPF=$OUT/${OUT_NAME}.qpf
 
 mkdir -p $OUT
-cat > "$OUT_QPF" <<EOF
+
+# Generate OUT_QSF if it doesn't exist
+[[ -f "$OUT_QPF" ]] || cat > "$OUT_QPF" <<EOF
 QUARTUS_VERSION = "$TARGET_QUARTUS_VERSION"
 DATE = "$(date +'%H:%M:%S  %B %-d, %Y')"
 PROJECT_REVISION = "$TOP_LEVEL"
