@@ -72,11 +72,33 @@ true > "$OUT_FILES"
 
 declare -A DEPENDENCIES
 declare -A DEPENDENCY_TAGS
+declare -A ALLOW_NO_QSF
 
 fatal() {
     echo "FATAL: $*"
     exit 1
 } >&2
+
+qsf-type() {
+    [[ $1 == *.* ]] && local -l ext=${1##*.}
+    case "${ext:-}" in
+        vhd|vhdl)
+            printf "VHDL_FILE"
+            ;;
+        sdc)
+            printf "SDC_FILE"
+            ;;
+        qip)
+            printf "QIP_FILE"
+            ;;
+        mif)
+            printf "MIF_FILE"
+            ;;
+        *)
+            printf "MISC_FILE"
+            ;;
+    esac
+}
 
 copy-file() {
     local tag=$1
@@ -85,9 +107,17 @@ copy-file() {
     local team_name=${team##teams/}
     local target=$OUT/${tag}/${team_name}/${filename}
 
-    grep -P '^\s*set_global_assignment\s+-name\s+\w+_FILE\s+'"$filename"'\s*$' "$team"/*.qsf \
-        | awk -v tag="$tag" -v team="$team_name" '{ $NF = tag "/" team "/" $NF; print }' \
-        >> "$OUT_FILES"
+    {
+        (
+            set -o pipefail
+            grep -P '^\s*set_global_assignment\s+-name\s+\w+_FILE\s+'"$filename"'\s*$' "$team"/*.qsf 2>/dev/null \
+          | awk -v tag="$tag" -v team="$team_name" '{ $NF = tag "/" team "/" $NF; print }'
+        ) || {
+            if [[ -n ${ALLOW_NO_QSF[$team]} ]]; then
+                printf 'set_global_assignment -name %s %s\n' "$(qsf-type "$filename")" "$filename"
+            fi
+        }
+    } >> "$OUT_FILES"
 
     mkdir -p "${target%/*}"
     cp "$team/$filename" "$target"
@@ -110,6 +140,11 @@ dependency() {
 
     DEPENDENCIES[$team/${dependant}]="${dependency},${DEPENDENCIES[$team/${dependant}]}"
     DEPENDENCY_TAGS[$team/${dependency}]=$dependency_tag
+}
+
+allow_no_qsf() {
+    declare -g team
+    ALLOW_NO_QSF[$team]=true
 }
 
 for team in teams/*; do
