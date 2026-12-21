@@ -1,8 +1,18 @@
 dependency Font_Memory.vhd Font.mif other
+dependency Font_Memory_syn.v Font.mif other
 
 rtl=(
-    *.vhd
-    Font_Memory.qip
+    Command_Display.vhd
+    Display_Driver.vhd
+    Framebuffer.vhd
+    i2c_master_flow_mmode_behavior.vhd
+    Onfi_Command_Pkg.vhd
+    Onfi_Command_Pkg_Body.vhd
+)
+
+ip=(
+    Font_Memory.{qip,vhd}
+    Font_Memory_syn.v
 )
 
 other=(

@@ -2,9 +2,12 @@ allow_no_qsf
 
 rtl=(
     vengrus_7segment/dut_*.vhdl
-    rs232_*.vhd
-    rs232_pll.qip
+    rs232_{clock,reader,receiver}.vhd
     top.vhd
+)
+
+ip=(
+    rs232_pll.{cmp,qip,vhd}
 )
 
 tester=(
