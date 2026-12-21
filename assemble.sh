@@ -11,10 +11,13 @@ TOP_LEVEL=$OUT_NAME
 
 # all other tags will be silently ignored
 # order matters: files are added to the QSF in that order
-SUPPORTED_TAGS=(other package rtl tester bench)
+SUPPORTED_TAGS=(other ip package rtl tester bench)
 
 # these tags are not added to the QSF
 QSF_IGNORED_TAGS=(tester bench)
+
+# only *.qip files of this tag are added to the QSF
+IP_TAG=ip
 
 # target quartus version. shouldn't really matter...
 TARGET_QUARTUS_VERSION=25.1
@@ -97,6 +100,7 @@ edit-qsf() {
     # Must be called from copy-file
     # Relies on tag, team, filename, team_name and target variables
     [[ " ${QSF_IGNORED_TAGS[*]} " == *" $tag "*  ]] && return
+    [[ $tag == "$IP_TAG" && ${filename,,} != *.qip ]] && return
 
     (
         set -o pipefail
