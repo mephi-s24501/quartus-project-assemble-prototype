@@ -8,6 +8,9 @@ OUT=out
 # project name
 OUT_NAME=Command_Display
 
+# directory containing team directories
+TEAMS_DIR=teams
+
 # toplevel entity name
 TOP_LEVEL=$OUT_NAME
 
@@ -119,7 +122,7 @@ copy-file() {
     local tag=$1
     local team=$2
     local filename=$3
-    local team_name=${team##teams/}
+    local team_name=${team##"$TEAMS_DIR"/}
     local target=$OUT/${tag}/${team_name}/${filename}
 
     edit-qsf >> "$OUT_FILES"
@@ -152,7 +155,7 @@ allow_no_qsf() {
     ALLOW_NO_QSF[$team]=true
 }
 
-for team in teams/*; do
+for team in "$TEAMS_DIR"/*; do
     [[ ! -d $team ]] && continue
     [[ ! -f $team/targets ]] && {
         echo "skipping $team: no targets file found" >&2
