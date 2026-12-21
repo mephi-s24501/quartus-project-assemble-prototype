@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+# QAssembler (read as kvassembler)
+
 # output directory
 OUT=out
 
