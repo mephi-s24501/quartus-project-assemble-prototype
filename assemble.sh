@@ -107,19 +107,19 @@ qsf-type() {
 }
 
 edit-qsf() {
-    if [[ $tag != " ${QSF_IGNORED_TAGS[*]} " ]]; then 
-        {
-            (
-                set -o pipefail
-                grep -P '^\s*set_global_assignment\s+-name\s+\w+_FILE\s+'"$filename"'\s*$' "$team"/*.qsf 2>/dev/null \
-              | awk -v tag="$tag" -v team="$team_name" '{ $NF = tag "/" team "/" $NF; print }'
-            ) || {
-                if [[ -n ${ALLOW_NO_QSF[$team]} ]]; then
-                    printf 'set_global_assignment -name %s %s\n' "$(qsf-type "$filename")" "${target##"$OUT/"}"
-                fi
-            }
-        } >> "$OUT_FILES"
-    fi
+    # Must be called from copy-file
+    # Relies on tag, team, filename, team_name and target variables
+    [[ " ${QSF_IGNORED_TAGS[*]} " == *" $tag "*  ]] && return
+
+    (
+        set -o pipefail
+        grep -P '^\s*set_global_assignment\s+-name\s+\w+_FILE\s+'"$filename"'\s*$' "$team"/*.qsf 2>/dev/null \
+      | awk -v tag="$tag" -v team="$team_name" '{ $NF = tag "/" team "/" $NF; print }'
+    ) || {
+        if [[ -n ${ALLOW_NO_QSF[$team]} ]]; then
+            printf 'set_global_assignment -name %s %s\n' "$(qsf-type "$filename")" "${target##"$OUT/"}"
+        fi
+    }
 }
 
 copy-file() {
@@ -129,7 +129,7 @@ copy-file() {
     local team_name=${team##teams/}
     local target=$OUT/${tag}/${team_name}/${filename}
 
-    edit-qsf
+    edit-qsf >> "$OUT_FILES"
 
     mkdir -p "${target%/*}"
     cp "$team/$filename" "$target"
