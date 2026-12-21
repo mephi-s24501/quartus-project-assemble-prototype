@@ -15,6 +15,9 @@ TOP_LEVEL=$OUT_NAME
 # order matters: files are added to the QSF in that order
 SUPPORTED_TAGS=(other package rtl tester bench)
 
+# these tags are not added to the QSF
+QSF_IGNORED_TAGS=(tester bench)
+
 # target quartus version. shouldn't really matter...
 TARGET_QUARTUS_VERSION=25.1
 
@@ -103,6 +106,22 @@ qsf-type() {
     esac
 }
 
+edit-qsf() {
+    if [[ $tag != " ${QSF_IGNORED_TAGS[*]} " ]]; then 
+        {
+            (
+                set -o pipefail
+                grep -P '^\s*set_global_assignment\s+-name\s+\w+_FILE\s+'"$filename"'\s*$' "$team"/*.qsf 2>/dev/null \
+              | awk -v tag="$tag" -v team="$team_name" '{ $NF = tag "/" team "/" $NF; print }'
+            ) || {
+                if [[ -n ${ALLOW_NO_QSF[$team]} ]]; then
+                    printf 'set_global_assignment -name %s %s\n' "$(qsf-type "$filename")" "${target##"$OUT/"}"
+                fi
+            }
+        } >> "$OUT_FILES"
+    fi
+}
+
 copy-file() {
     local tag=$1
     local team=$2
@@ -110,17 +129,7 @@ copy-file() {
     local team_name=${team##teams/}
     local target=$OUT/${tag}/${team_name}/${filename}
 
-    {
-        (
-            set -o pipefail
-            grep -P '^\s*set_global_assignment\s+-name\s+\w+_FILE\s+'"$filename"'\s*$' "$team"/*.qsf 2>/dev/null \
-          | awk -v tag="$tag" -v team="$team_name" '{ $NF = tag "/" team "/" $NF; print }'
-        ) || {
-            if [[ -n ${ALLOW_NO_QSF[$team]} ]]; then
-                printf 'set_global_assignment -name %s %s\n' "$(qsf-type "$filename")" "$filename"
-            fi
-        }
-    } >> "$OUT_FILES"
+    edit-qsf
 
     mkdir -p "${target%/*}"
     cp "$team/$filename" "$target"
