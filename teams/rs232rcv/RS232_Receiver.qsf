@@ -112,17 +112,10 @@ set_location_assignment PIN_AA19 -to led_out_o[0]
 set_global_assignment -name ENABLE_DRC_SETTINGS OFF
 
 
-set_global_assignment -name VHDL_FILE vengrus_7segment/dut_seven_seg.vhdl
-set_global_assignment -name VHDL_FILE vengrus_7segment/dut_segment_memory.vhdl
-set_global_assignment -name VHDL_FILE vengrus_7segment/dut_display_mux.vhdl
-set_global_assignment -name VHDL_FILE vengrus_7segment/dut_bin_to_bcd.vhdl
-set_global_assignment -name SOURCE_FILE rs232_pll.cmp
-set_global_assignment -name QIP_FILE rs232_pll.qip
 set_global_assignment -name VHDL_FILE rs232_clock.vhd
 set_global_assignment -name VHDL_FILE rs232_reader.vhd
 set_global_assignment -name VHDL_FILE rs232_receiver.vhd
 set_global_assignment -name VHDL_FILE tester.vhd
-set_global_assignment -name VHDL_FILE vengrus_7segment/dut_lab1.vhdl
 set_global_assignment -name VHDL_FILE top.vhd
 set_global_assignment -name VHDL_FILE top_tb.vhd
 set_global_assignment -name SDC_FILE top.sdc
